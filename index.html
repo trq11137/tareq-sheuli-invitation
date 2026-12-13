@@ -82,6 +82,27 @@ footer{padding-bottom:110px!important}
 @keyframes breeze{to{transform:scaleX(1.05)}}
 @keyframes glow{50%{opacity:.34}}
 @keyframes rise{20%{opacity:1}to{opacity:0;transform:translateY(-90px)}}
+/* v6 refinements */
+body{font-size:20px;background:radial-gradient(ellipse at 50% 0,#0b4632,#03261c 60%) fixed var(--deep)}
+section{max-width:860px;padding:72px 20px}
+h2{text-wrap:balance}p{text-wrap:pretty}
+h2::after{content:"";display:block;width:90px;height:2px;margin:14px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.person,.box{background:linear-gradient(160deg,#ffffff14,#ffffff05);backdrop-filter:blur(8px)}
+.box{border:1px solid #d8b76a80;border-radius:28px;margin-inline:max(14px,calc(50% - 410px));box-shadow:0 24px 60px #0006}
+.timer{gap:clamp(6px,2vw,18px)}
+.timer div{aspect-ratio:1;border:0;border-radius:50%;padding:0;display:flex;flex-direction:column;justify-content:center;font-size:clamp(13px,3.4vw,18px);background:radial-gradient(closest-side,#073b2a 88%,transparent 89% 99%,#073b2a),conic-gradient(var(--champ) calc(var(--p,0)*1%),#d8b76a30 0)}
+.timer b{font-size:clamp(22px,6.5vw,44px);line-height:1.15;font-variant-numeric:tabular-nums}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff8 50%,transparent 65%);translate:-110% 0;transition:translate .6s}
+.btn:hover::after{translate:110% 0}
+nav{box-shadow:0 10px 30px #0009;max-width:calc(100vw - 16px)}
+nav a,nav button{border-radius:30px;transition:background .3s,color .3s}
+nav a.on{background:var(--champ);color:var(--deep)}
+@media(max-width:400px){nav a,nav button{padding:8px 9px;font-size:11px}}
+@supports (animation-timeline:view()){
+ main h2,.person,.pic,.timer,.box>h3,iframe{animation:reveal both ease-out;animation-timeline:view();animation-range:entry 0% entry 60%}
+ @keyframes reveal{from{opacity:0;translate:0 36px}}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 <script>document.documentElement.className="js"</script>
@@ -262,6 +283,7 @@ function tick(){
  $("h").textContent=Math.floor(n/36e5)%24;
  $("m").textContent=Math.floor(n/6e4)%60;
  $("s").textContent=Math.floor(n/1e3)%60;
+ [["d",30],["h",24],["m",60],["s",60]].forEach(([id,max])=>$(id).parentElement.style.setProperty("--p",Math.min(100,$(id).textContent/max*100)));
  if(left<=0)$("ct").textContent=left>-108e5?"The Celebration Has Begun":"Alhamdulillah, Thank You for Your Duas";
 }
 tick();setInterval(tick,1000);
@@ -295,6 +317,12 @@ if(!calm){
    x.fillStyle=p.c;x.beginPath();x.ellipse(p.x*c.width+Math.sin(t/900+i)*22,p.y*c.height,p.r,p.r*.55,t/700+i,0,7);x.fill()});
   requestAnimationFrame(fall);
  })(0);
+}
+
+const links=[...document.querySelectorAll('nav a')];
+if("IntersectionObserver"in window){
+ const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("on",a.hash==="#"+e.target.id))}),{rootMargin:"-45% 0px -50% 0px"});
+ links.forEach(a=>spy.observe(document.querySelector(a.hash)));
 }
 </script>
 </body>
